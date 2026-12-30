@@ -9,17 +9,26 @@ using Microsoft.Extensions.Logging;
 
 namespace Azure.Desktop.ViewModels;
 
+// Screen readers read ToString of a list entry, so each entry returns what is on screen.
+
 public sealed record CollectionItem(CollectionId? Id, string Name, int Count)
 {
     public string Display => $"{Name} ({Count})";
+
+    public override string ToString() => Display;
 }
 
 public sealed record IdentityItem(IdentityId Id, string Name, int LiveCount, string Accounts)
 {
     public string Display => LiveCount == 0 ? Name : $"{Name} ({LiveCount} live)";
+
+    public override string ToString() => Display;
 }
 
-public sealed record ScopeItem(string Name, Func<MainViewModel, CommandTarget?> GetTarget);
+public sealed record ScopeItem(string Name, Func<MainViewModel, CommandTarget?> GetTarget)
+{
+    public override string ToString() => Name;
+}
 
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
