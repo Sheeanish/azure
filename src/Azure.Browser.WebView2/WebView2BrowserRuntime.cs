@@ -120,9 +120,17 @@ public sealed partial class WebView2BrowserRuntime(
             await view.DisposeAsync();
         }
 
-        while (_pendingReleases.Count > 0)
+        try
         {
-            await Task.WhenAll(_pendingReleases.ToArray());
+            await PendingReleasesAsync().WaitAsync(ExitTimeout);
+        }
+        catch (TimeoutException)
+        {
+            // WebView2 may never answer. The engine cannot exit while it holds these pages, and it has
+            // already had the whole limit to write the profiles of the others, so do not wait again.
+            LogStartStuck(_pendingReleases.Count);
+            _environment = null;
+            return;
         }
 
         if (_browserExited is { } exited)
@@ -138,6 +146,14 @@ public sealed partial class WebView2BrowserRuntime(
         }
 
         _environment = null;
+
+        async Task PendingReleasesAsync()
+        {
+            while (_pendingReleases.Count > 0)
+            {
+                await Task.WhenAll(_pendingReleases.ToArray());
+            }
+        }
     }
 
     private async Task<CoreWebView2Environment> GetEnvironmentAsync()
@@ -247,6 +263,9 @@ public sealed partial class WebView2BrowserRuntime(
 
     [LoggerMessage(LogLevel.Information, "Browser process exited: {ExitKind}")]
     private partial void LogBrowserExited(CoreWebView2BrowserProcessExitKind exitKind);
+
+    [LoggerMessage(LogLevel.Warning, "Closing without waiting any longer for {Count} pages that were still starting")]
+    private partial void LogStartStuck(int count);
 
     [LoggerMessage(LogLevel.Warning, "The browser process was still running after the shutdown timeout")]
     private partial void LogExitTimedOut();
