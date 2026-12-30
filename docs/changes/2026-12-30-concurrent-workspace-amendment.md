@@ -3,6 +3,7 @@
 - **Date:** 2026-12-30
 - **Scope:** Product-contract and architecture documentation correction. No application source code is implemented by this amendment.
 - **Baseline:** Initial Azure documentation commit 60539729708eb9c9c8b5e3e0e3af0cad96cd53de.
+- **Verified GitHub head:** main at 22cc4bdeafa79fbac0813257af3d43bdc0b35fda when the tree was inspected.
 
 ## Requirement clarified
 
@@ -23,9 +24,9 @@ The domain separates SavedIdentity, BrowserProfile, LiveWebsiteInstance, Collect
 
 ## Validation status
 
-- Static document checks: performed before commit.
-- GitHub tree/commit: verify after repository writes.
-- .NET compilation and browser runtime tests: not run; these are documentation changes and the available execution environment lacks the .NET SDK.
+- Static document checks: passed locally (17 unique acceptance IDs; README documentation paths resolve).
+- GitHub tree inspection: passed; README, revised architecture/security/testing documents, runtime model, ADR-002, roadmap, and this change record are present on main.
+- .NET compilation and browser runtime tests: not run; this is a documentation amendment and the available execution environment lacks the .NET SDK.
 - M0 runtime proof and M1 20-live-instance benchmark: pending.
 - Independent reviewer: unavailable; local review is self-review only.
 
