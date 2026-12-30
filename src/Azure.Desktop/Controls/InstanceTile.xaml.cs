@@ -33,6 +33,10 @@ public partial class InstanceTile : UserControl, ISurfaceTile
     private void OnMoreClick(object sender, RoutedEventArgs e)
     {
         var menu = new ContextMenu { PlacementTarget = (Button)sender, Placement = PlacementMode.Bottom };
+        menu.Items.Add(new MenuItem { Header = "Back", Command = ViewModel.GoBackCommand });
+        menu.Items.Add(new MenuItem { Header = "Forward", Command = ViewModel.GoForwardCommand });
+        menu.Items.Add(new MenuItem { Header = "Reload", Command = ViewModel.ReloadCommand });
+        menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem { Header = "Open another page with this login", Command = ViewModel.DuplicateCommand });
         menu.Items.Add(new MenuItem { Header = "Move earlier", Command = ViewModel.MoveEarlierCommand });
         menu.Items.Add(new MenuItem { Header = "Move later", Command = ViewModel.MoveLaterCommand });

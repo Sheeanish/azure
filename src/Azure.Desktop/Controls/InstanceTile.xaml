@@ -26,9 +26,7 @@
           <StackPanel.Resources>
             <Style TargetType="Button" BasedOn="{StaticResource IconButton}" />
           </StackPanel.Resources>
-          <Button Content="&#xE72B;" ToolTip="Back" AutomationProperties.Name="Back" Command="{Binding GoBackCommand}" />
-          <Button Content="&#xE72A;" ToolTip="Forward" AutomationProperties.Name="Forward" Command="{Binding GoForwardCommand}" />
-          <Button Content="&#xE72C;" ToolTip="Reload" AutomationProperties.Name="Reload" Command="{Binding ReloadCommand}" />
+          <!-- Few buttons, so that a small tile still shows whose login it is. The rest are under More. -->
           <Button Content="{Binding MuteGlyph}" ToolTip="{Binding MuteText}" AutomationProperties.Name="{Binding MuteText}"
                   Command="{Binding ToggleMuteCommand}" />
           <Button Content="{Binding PauseGlyph}" ToolTip="{Binding PauseText}" AutomationProperties.Name="{Binding PauseText}"

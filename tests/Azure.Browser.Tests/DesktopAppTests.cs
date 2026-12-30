@@ -55,11 +55,14 @@ public sealed class DesktopAppTests(BrowserFixture fixture)
                 Assert.Equal(0, await app.CloseAsync());
             }
 
+            // Two pages that ask for their first cookie at once each get one, and the browser keeps the last.
+            // From the second start on, both pages of Account 1 must send the same cookie.
             var beforeRestart = fixture.Site.Visitors.ToHashSet();
             fixture.Site.Visitors.Clear();
             using (var app = await RunningApp.StartAsync(folder))
             {
                 await app.WaitForLiveAsync("5 live (5 visible, 0 in the background)");
+                app.Screenshot("app-after-restart.png");
                 Assert.Equal(0, await app.CloseAsync());
             }
 

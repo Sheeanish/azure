@@ -9,6 +9,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
     }
 
     /// <summary>The one place that holds browser controls.</summary>
