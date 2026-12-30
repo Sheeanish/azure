@@ -17,13 +17,15 @@ public sealed partial class WebView2BrowserRuntime(
     HostingMode mode,
     ILogger<WebView2BrowserRuntime> logger) : IBrowserRuntime
 {
-    private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(15);
     private readonly HashSet<WebView2LiveView> _views = [];
     private readonly HashSet<Task> _pendingReleases = [];
     private Task<CoreWebView2Environment>? _environment;
     private TaskCompletionSource? _browserExited;
 
     public HostingMode Mode => mode;
+
+    /// <summary>How long closing waits for unfinished pages, and then for the engine to exit.</summary>
+    internal TimeSpan ExitTimeout { get; init; } = TimeSpan.FromSeconds(15);
 
     public string? EngineVersion
     {
@@ -191,7 +193,7 @@ public sealed partial class WebView2BrowserRuntime(
         _browserExited = null;
     }
 
-    private void ReleaseAfterInitialization(Task initialization, string viewKey, FrameworkElement surface)
+    internal void ReleaseAfterInitialization(Task initialization, string viewKey, FrameworkElement surface)
     {
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _pendingReleases.Add(completion.Task);

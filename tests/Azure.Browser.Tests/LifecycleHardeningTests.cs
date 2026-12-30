@@ -9,6 +9,7 @@ using Azure.Desktop.Controls;
 using Azure.Desktop.ViewModels;
 using Azure.Domain;
 using Azure.Testing;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Azure.Browser.Tests;
@@ -40,6 +41,37 @@ public sealed class LifecycleHardeningTests(BrowserFixture fixture)
             host.Close();
             await BrowserHarness.DeleteAsync(folder);
         }
+    });
+
+    [Fact]
+    public Task A_page_that_never_finishes_starting_cannot_stop_the_app_from_closing() => fixture.RunAsync(async () =>
+    {
+        var neverEnds = new TaskCompletionSource();
+        var logger = new WarningLogger();
+        var tile = new TestTile();
+        var panel = new LiveSurfacePanel { TileFactory = _ => tile };
+        IBrowserSurfaceHost host = panel;
+        var surface = new Microsoft.Web.WebView2.Wpf.WebView2();
+        host.Attach("stuck", surface);
+        var runtime = new WebView2BrowserRuntime("never-started", host, HostingMode.Standard, logger)
+        {
+            ExitTimeout = TimeSpan.FromMilliseconds(200),
+        };
+        runtime.ReleaseAfterInitialization(neverEnds.Task, "stuck", surface);
+
+        await runtime.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.Contains(logger.Warnings, text => text.Contains("still starting", StringComparison.Ordinal));
+        Assert.Same(surface, tile.Surface); // Disposing it while the engine still uses it is not safe.
+
+        // If the engine does answer later, the page is still released.
+        neverEnds.SetResult();
+        for (var i = 0; i < 100 && tile.Surface is not null; i++)
+        {
+            await Task.Delay(20);
+        }
+
+        Assert.Null(tile.Surface);
     });
 
     [Fact]
@@ -116,6 +148,26 @@ public sealed class LifecycleHardeningTests(BrowserFixture fixture)
         }
 
         public void Close() => _window.Close();
+    }
+
+    private sealed class WarningLogger : ILogger<WebView2BrowserRuntime>
+    {
+        public List<string> Warnings { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Warning)
+            {
+                Warnings.Add(formatter(state, exception));
+            }
+        }
     }
 
     private sealed class TestTile : ISurfaceTile
