@@ -1,0 +1,26 @@
+<Window x:Class="Azure.Desktop.Dialogs.AddWebsiteDialog" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DarkWindow}" Title="Add website" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="18">
+    <TextBlock Text="Website address" />
+    <TextBox x:Name="Address" Margin="0,4,0,12" AutomationProperties.AutomationId="NewAddress"
+             AutomationProperties.Name="Website address" />
+    <RadioButton x:Name="UseNew" Content="New identity, with its own separate login" IsChecked="True"
+                 AutomationProperties.AutomationId="UseNewIdentity" />
+    <TextBox x:Name="NewName" Margin="20,4,0,8" AutomationProperties.AutomationId="NewIdentityName"
+             AutomationProperties.Name="Identity name" />
+    <RadioButton x:Name="UseExisting" Content="Existing identity, sharing its login" />
+    <ListBox x:Name="Existing" Margin="20,4,0,12" MaxHeight="160" DisplayMemberPath="DisplayName"
+             Background="{StaticResource FieldBrush}" SelectionChanged="OnExistingSelected"
+             AutomationProperties.Name="Existing identities" />
+    <TextBlock Text="Account on this website (optional, only a label)" />
+    <TextBox x:Name="Account" Margin="0,4,0,0" AutomationProperties.Name="Account label" />
+    <TextBlock x:Name="Problem" Foreground="{StaticResource FaultBrush}" TextWrapping="Wrap" Margin="0,10,0,0" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="Cancel" IsCancel="True" />
+      <Button Content="Add website" IsDefault="True" Click="OnAccept" AutomationProperties.AutomationId="DialogAccept" />
+    </StackPanel>
+  </StackPanel>
+</Window>
