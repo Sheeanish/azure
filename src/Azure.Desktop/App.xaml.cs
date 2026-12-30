@@ -16,6 +16,7 @@ public partial class App : System.Windows.Application
 {
     private const string HostingVariable = "AZURE_HOSTING_MODE";
     private Mutex? _singleInstance;
+    private JsonFileLoggerProvider? _logFile;
     private ILoggerFactory? _loggers;
     private ILogger? _logger;
     private WebView2BrowserRuntime? _runtime;
@@ -39,7 +40,8 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        _loggers = LoggerFactory.Create(b => b.AddProvider(new JsonFileLoggerProvider(paths.Logs)));
+        _logFile = new JsonFileLoggerProvider(paths.Logs);
+        _loggers = LoggerFactory.Create(b => b.AddProvider(_logFile));
         _logger = _loggers.CreateLogger<App>();
         DispatcherUnhandledException += (_, args) => LogUnhandled(_logger, args.Exception);
 
@@ -84,6 +86,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _loggers?.Dispose();
+        _logFile?.Dispose(); // The factory does not dispose a provider that was handed to it.
         _singleInstance?.Dispose();
         base.OnExit(e);
     }

@@ -27,7 +27,8 @@ public sealed class DiagnosticsTests
         var folder = Directory.CreateTempSubdirectory("azure-log-").FullName;
         try
         {
-            using (var factory = LoggerFactory.Create(b => b.AddProvider(new JsonFileLoggerProvider(folder))))
+            using (var file = new JsonFileLoggerProvider(folder))
+            using (var factory = LoggerFactory.Create(b => b.AddProvider(file)))
             {
                 var logger = factory.CreateLogger("Test");
 #pragma warning disable CA1848, CA2254
