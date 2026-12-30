@@ -13,7 +13,7 @@ TestResults/
 *.suo
 
 # Never commit local runtime data: browser profiles, workspace metadata, logs
-*.WebView2/
+*.exe.WebView2/
 EBWebView/
 UserData/
 *.db
