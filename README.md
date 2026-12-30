@@ -58,7 +58,15 @@ Representative workload: five separately authenticated Instagram website instanc
 - docs/testing/acceptance-criteria.md — measurable V1 requirements.
 - docs/roadmap/milestones.md — risk-first implementation sequence.
 - docs/changes/2026-12-30-concurrent-workspace-amendment.md — record of the corrected product definition.
+- docs/architecture/decisions/ADR-003-foundation.md — foundation choices proved in M0.
+- docs/architecture/implementation.md — how the code is organized.
+- docs/development/setup.md — build, run, test and benchmark.
+- docs/testing/m0-report.md — measured M0 and M1 results, limitations and open defects.
+- docs/testing/capacity-thresholds.md — limits declared before the capacity benchmark.
 
 ## Implementation status
 
-The repository currently contains requirements and architecture documentation only. No Azure desktop runtime, browser controls, identity manager, or executable has been implemented or built. WebView2 remains a candidate pending M0 runtime/profile proof and M1 concurrent-capacity benchmark.
+The foundation exists: a dark WPF shell with a live grid, tabs, collections, identities, saved workspaces and
+per-page controls, on real WebView2 profiles. It is a foundation, not a finished product. See
+[the M0 report](docs/testing/m0-report.md) for what has been measured and what has not, and
+[developer setup](docs/development/setup.md) to run it.
