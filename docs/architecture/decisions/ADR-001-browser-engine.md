@@ -2,41 +2,46 @@
 
 - **Status:** Proposed; proof of concept required.
 - **Decision date:** 2026-12-30
-- **Decision owner:** Azure project
-- **Scope:** Windows desktop embedded website runtime.
+- **Scope:** Windows desktop embedded website runtime for many concurrent live views.
 
 ## Context
 
-Azure needs multiple persistent, isolated website sessions in a Windows desktop shell. It also wants common browser functions. Websites can detect or reject embedded browsers, and embedded runtimes do not necessarily expose the full capabilities of consumer browsers.
+Azure must host many independently running website instances in one workspace, including multiple separate logins for the same website. It needs persistent browser profiles, many controls alive together, and common browser capabilities.
 
 ## Candidates
 
 | Candidate | Advantages | Risks / unknowns |
 |---|---|---|
-| WebView2 | Windows-native distribution path, maintained Edge runtime, profile support, .NET integration | Website compatibility varies; extension, notification, permission, and profile behavior need direct tests |
-| CEF | Broad Chromium embedding control and customization | Larger deployment/maintenance burden; integration and update responsibility |
-| External full browser windows | Better compatibility with mainstream browser features | Weaker unified workspace integration and less control over per-view orchestration |
+| WebView2 | Windows integration; multiple named profiles under one user-data folder; multiple controls can use one environment | Compatibility, multi-view resource use, profile sharing, background behavior, extensions, and notifications require proof |
+| CEF | Broad Chromium embedding control | Larger distribution and maintenance burden; profile/process design needs validation |
+| External full browser windows | Familiar full-browser behavior | Weak unified live-grid integration and less control over per-instance lifecycle |
 
 ## Decision
 
-Use WebView2 as the **leading V1 proof-of-concept candidate only**. Do not freeze it as the permanent engine until M0 and M2 pass. Keep all engine-specific APIs behind the browser abstraction.
+Use WebView2 as the **leading V1 proof-of-concept candidate only**. Candidate topology: one Azure-owned user-data folder, one consistently configured shared CoreWebView2Environment, multiple named profiles (one per distinct saved identity), and one WebView2 control/controller per live website instance.
 
-## Explicit exclusions
+## Evidence and constraints
 
-- Google services and Google-specific integrations are outside Azure's product scope.
-- No claim of universal website compatibility.
-- No claim of unrestricted Chrome Web Store extension support.
-- No claim that notifications, permissions, or downloads behave identically to a full Edge/Chrome browser.
+- Multiple profiles can exist beneath one user-data folder. Each profile has a dedicated browsing-data folder; controls attached to the same profile share that profile folder: https://learn.microsoft.com/en-in/microsoft-edge/webview2/concepts/multi-profile-support
+- Microsoft recommends reusing a consistently configured CoreWebView2Environment across controls. Each control adds browser-process/resource overhead and memory use depends on page complexity: https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/performance
+- WebView2 uses a multi-process architecture; do not budget on a simplistic one-control/one-process mapping: https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/process-model
+- Evergreen Runtime is Microsoft's recommended deployment mode where possible, keeping the runtime updated for security/performance fixes: https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution
+- The standard WPF WebView2 control uses HwndHost and can obscure overlapping WPF elements because of the airspace issue. WebView2CompositionControl is a visual-hosting alternative: https://learn.microsoft.com/en-in/microsoft-edge/webview2/platforms/wpf
+- The composition-control specification documents possible lower frame rates and inability to play DRM video: https://github.com/MicrosoftEdge/WebView2Feedback/blob/main/specs/WPF_WebView2CompositionControl.md
 
-## Required evidence
+## Required proof
 
-1. Two or more profiles have distinct cookies and local storage.
-2. Closing and reopening the application preserves each profile's session as intended.
-3. A profile cannot be attached to two active views/processes in an unsafe way.
-4. Navigation, downloads, permission prompts, notifications, and extension loading are tested separately on supported Windows versions.
-5. Runtime installation, update, and failure behavior are documented.
-6. Known website incompatibilities and unsupported capabilities are visible to users.
+1. Create at least two named profiles under one user-data folder.
+2. Launch multiple live controls, including two controls attached to the same profile.
+3. Prove cookie/storage separation between different profiles.
+4. Prove expected shared login/storage behavior for controls attached to the same profile.
+5. Keep all live controls loaded while changing tabs, grid arrangement, and focus.
+6. Close/reopen the app and verify expected profile persistence.
+7. Test runtime crash/restart, profile locks, and simultaneous navigation.
+8. Benchmark 20 actual loaded controls on a declared Windows reference machine.
+9. Test downloads, permissions, notifications, popups, media, and extension loading separately.
+10. Compare both WPF hosting modes for overlays, input, resize/reflow, frame rate, and protected media.
 
-## Revisit triggers
+## Limitations and revisit triggers
 
-Revisit this ADR if profile isolation fails, required browser capabilities cannot be delivered, runtime licensing/distribution changes, or the proof of concept reveals unacceptable compatibility or maintenance risk.
+No universal website-compatibility guarantee, unrestricted Chrome Web Store support, guaranteed background execution, or safe concurrent cross-device use of one profile is claimed. Revisit this decision if profile isolation fails, multiple controls cannot reliably use one profile, the 20-instance benchmark fails the predeclared thresholds, or required capabilities are unsupported.
