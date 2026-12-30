@@ -19,7 +19,8 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider
         Directory.CreateDirectory(folder);
         var name = $"azure-{_time.GetUtcNow().ToString("yyyyMMdd", CultureInfo.InvariantCulture)}.jsonl";
         _writer = new StreamWriter(new FileStream(
-            Path.Combine(folder, name), FileMode.Append, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
+            Path.Combine(folder, name), FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
+        { AutoFlush = true };
         foreach (var old in Directory.GetFiles(folder, "azure-*.jsonl").OrderDescending().Skip(FilesToKeep))
         {
             File.Delete(old);

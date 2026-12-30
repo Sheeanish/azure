@@ -48,7 +48,7 @@ public static partial class WebAddress
     }
 
     /// <summary>Scheme, host and port: the only part of an address that may be logged.</summary>
-    public static string Origin(Uri? uri) => 
+    public static string Origin(Uri? uri) =>
         IsWebsite(uri) ? uri.GetComponents(UriComponents.SchemeAndServer, UriFormat.UriEscaped) : "(not a website)";
 
     /// <summary>

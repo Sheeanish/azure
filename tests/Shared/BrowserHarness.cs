@@ -57,8 +57,13 @@ internal sealed class BrowserHarness : IAsyncDisposable
         Folder = folder ?? NewFolder();
         Window = new Window
         {
-            Width = size?.Width ?? 1200, Height = size?.Height ?? 800, Left = 0, Top = 0, Title = "Azure test",
-            Content = Panel, ShowActivated = true,
+            Width = size?.Width ?? 1200,
+            Height = size?.Height ?? 800,
+            Left = 0,
+            Top = 0,
+            Title = "Azure test",
+            Content = Panel,
+            ShowActivated = true,
         };
         Window.Show();
         Runtime = new WebView2BrowserRuntime(Folder, Panel, mode, NullLogger<WebView2BrowserRuntime>.Instance);

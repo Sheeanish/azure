@@ -74,8 +74,11 @@ internal static class HostingComparison
         grid.Children.Add(browser.Panel);
         grid.Children.Add(new Border
         {
-            Background = Brushes.Red, Width = 120, Height = 60,
-            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+            Background = Brushes.Red,
+            Width = 120,
+            Height = 60,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(tile.ActualWidth / 2 - 60, tile.ActualHeight / 2 - 30, 0, 0),
         });
         browser.Window.Content = grid;
