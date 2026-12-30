@@ -63,6 +63,7 @@ internal static class Capacity
         resources.Observe();
 
         var samples = new List<(double At, int Live, ResourceObservation Resources)>();
+        var systemAtStart = Measure.SystemTimes();
         void Sample() => samples.Add((clock.Elapsed.TotalSeconds, browser.Workspace.LiveCount, resources.Observe()));
 
         // First half: everything visible.
@@ -74,6 +75,8 @@ internal static class Capacity
             Sample();
             await Task.Delay(3000);
         }
+
+        var gridCpu = Measure.SystemCpuPercent(systemAtStart, Measure.SystemTimes());
 
         // Second half: one page in front, in turn.
         var beatsBefore = pages.ToDictionary(p => p.Id, p => Beats(site, p));
@@ -95,6 +98,10 @@ internal static class Capacity
 
         var tabsSeconds = (clock.Elapsed - tabsStart).TotalSeconds;
         var backgroundBeats = pages.Select(p => (Beats(site, p) - beatsBefore[p.Id]) / tabsSeconds).ToList();
+
+        // Hidden pages must have stopped drawing, or the switch times above would mean nothing.
+        var tabFrames = await Measure.FrameRatesAsync(browser, pages, seconds: 5);
+        var hiddenFrames = tabFrames.Where((_, i) => pages[i].State == InstanceState.LiveBackground).ToList();
 
         var markersAfter = await Task.WhenAll(pages.Select(p => browser.EvalAsync(p, "window.marker")));
         var replaced = pages.Where((p, i) =>
@@ -133,6 +140,9 @@ internal static class Capacity
             processes = samples.Max(s => s.Resources.BrowserProcessCount),
             highestWorkingSetMb = Math.Round(samples.Max(s => s.Resources.WorkingSetBytes) / 1048576.0),
             averageCpuPercent = Math.Round(samples.Average(s => s.Resources.CpuPercent ?? 0)),
+            wholeComputerCpuPercentInGrid = Math.Round(gridCpu),
+            hiddenPages = hiddenFrames.Count,
+            hiddenFramesPerSecondHighest = Math.Round(hiddenFrames.Max(), 1),
             systemMemoryLoadPercent = samples.Max(s => s.Resources.SystemMemoryLoadPercent),
             uiDelayMaxMs = Math.Round(delay.Milliseconds.Max()),
             tabSwitchMedianMs = Math.Round(Measure.Percentile(switches, 50)),

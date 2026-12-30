@@ -86,6 +86,22 @@ internal static class Measure
         Console.WriteLine(json);
     }
 
+    /// <summary>
+    /// Processor use of the whole computer between two readings. It checks the sum over Azure's own
+    /// processes, which would miss work done in a process the browser does not report.
+    /// </summary>
+    public static double SystemCpuPercent((long Idle, long Total) from, (long Idle, long Total) to) =>
+        to.Total == from.Total ? 0 : (1 - (to.Idle - from.Idle) / (double)(to.Total - from.Total)) * 100;
+
+    public static (long Idle, long Total) SystemTimes()
+    {
+        GetSystemTimes(out var idle, out var kernel, out var user);
+        return (idle, kernel + user); // Kernel time includes idle time.
+    }
+
+    [DllImport("kernel32.dll")]
+    private static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+
     [DllImport("user32.dll")]
     private static extern bool SetCursorPos(int x, int y);
 
