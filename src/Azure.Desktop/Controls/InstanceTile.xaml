@@ -31,7 +31,7 @@
                   Command="{Binding ToggleMuteCommand}" />
           <Button Content="{Binding PauseGlyph}" ToolTip="{Binding PauseText}" AutomationProperties.Name="{Binding PauseText}"
                   Command="{Binding PauseOrResumeCommand}" />
-          <Button Content="&#xE712;" ToolTip="More" AutomationProperties.Name="More" Click="OnMoreClick" />
+          <Button Content="&#xE712;" ToolTip="More" AutomationProperties.AutomationId="More" AutomationProperties.Name="More" Click="OnMoreClick" />
           <Button Content="&#xE711;" ToolTip="Close page" AutomationProperties.Name="Close page"
                   Command="{Binding CloseCommand}" />
         </StackPanel>

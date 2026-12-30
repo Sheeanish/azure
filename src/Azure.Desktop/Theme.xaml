@@ -16,9 +16,8 @@
   <SolidColorBrush x:Key="FaultBrush" Color="#F2706B" />
   <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
-  <Style TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-  </Style>
+  <!-- There is no style for every TextBlock on purpose. It would also reach the text inside menus, tooltips and
+       boxes and override their colours. Text takes its colour from the window or the control around it. -->
 
   <Style TargetType="Button">
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -105,7 +104,108 @@
     </Setter>
   </Style>
 
-  <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+  <Style TargetType="ToolTip">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+  </Style>
+
+  <Style TargetType="ContextMenu">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                  Padding="4">
+            <ItemsPresenter />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Face" Background="Transparent" Padding="8,5" CornerRadius="3">
+            <DockPanel>
+              <TextBlock x:Name="Tick" Text="&#x2713;" Width="18" Visibility="Hidden" />
+              <ContentPresenter ContentSource="Header" />
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Face" Property="Background" Value="{StaticResource HoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.4" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ComboBoxItem">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Border x:Name="Face" Background="Transparent" Padding="8,5" CornerRadius="3">
+            <ContentPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Face" Property="Background" Value="{StaticResource HoverBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ComboBox">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid>
+            <ToggleButton Focusable="False" ClickMode="Press"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource LineBrush}"
+                          BorderThickness="1" CornerRadius="4">
+                    <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                               Foreground="{StaticResource TextBrush}" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                  </Border>
+                </ControlTemplate>
+              </ToggleButton.Template>
+            </ToggleButton>
+            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"
+                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              Margin="8,4,24,4" VerticalAlignment="Center" />
+            <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
+                   IsOpen="{TemplateBinding IsDropDownOpen}">
+              <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource LineBrush}"
+                      BorderThickness="1" Padding="4"
+                      MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                <ItemsPresenter />
+              </Border>
+            </Popup>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Heading" TargetType="TextBlock">
     <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="VerticalAlignment" Value="Center" />

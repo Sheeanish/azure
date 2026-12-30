@@ -40,7 +40,7 @@
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <TextBlock Text="Send to" Style="{StaticResource Heading}" Margin="0,0,6,0" />
           <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}" DisplayMemberPath="Name"
-                    Width="140" Foreground="#14161A" AutomationProperties.AutomationId="CommandScope"
+                    Width="150" AutomationProperties.AutomationId="CommandScope"
                     AutomationProperties.Name="Which pages" />
           <Button Content="Reload" Command="{Binding BroadcastCommand}" AutomationProperties.AutomationId="BroadcastReload"
                   CommandParameter="{x:Static app:BroadcastCommand.Reload}" />
@@ -61,7 +61,7 @@
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding PressureWarning}" Background="{StaticResource NoticeBrush}"
                Padding="10,6" TextWrapping="Wrap">
       <TextBlock.Style>
-        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Style TargetType="TextBlock">
           <Style.Triggers>
             <Trigger Property="Text" Value="">
               <Setter Property="Visibility" Value="Collapsed" />
@@ -108,7 +108,7 @@
                 <TextBlock Text="{Binding Accounts}" Foreground="{StaticResource MutedBrush}" FontSize="11"
                            TextTrimming="CharacterEllipsis">
                   <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                    <Style TargetType="TextBlock">
                       <Style.Triggers>
                         <Trigger Property="Text" Value="">
                           <Setter Property="Visibility" Value="Collapsed" />

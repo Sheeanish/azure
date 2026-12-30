@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Automation;
 using Azure.Domain;
 using Azure.Infrastructure;
@@ -49,6 +50,7 @@ public sealed class DesktopAppTests(BrowserFixture fixture)
                 app.Click("AddWebsite", waitForReturn: false);
                 await app.SetTextAsync("NewAddress", fixture.Site.Url("social", "/visit").AbsoluteUri);
                 await app.SetTextAsync("NewIdentityName", "Account 4");
+                app.Screenshot("app-add-dialog.png");
                 app.Click("DialogAccept");
                 await app.WaitForLiveAsync("5 live (5 visible, 0 in the background)");
                 app.Screenshot("app-after-add.png");
@@ -63,6 +65,8 @@ public sealed class DesktopAppTests(BrowserFixture fixture)
             {
                 await app.WaitForLiveAsync("5 live (5 visible, 0 in the background)");
                 app.Screenshot("app-after-restart.png");
+                app.Click("More", waitForReturn: false);
+                app.Screenshot("app-page-menu.png");
                 Assert.Equal(0, await app.CloseAsync());
             }
 
@@ -109,6 +113,7 @@ public sealed class DesktopAppTests(BrowserFixture fixture)
                 "the main window");
             Assert.False(app._process.HasExited, "The app exited while starting.");
             app._window = AutomationElement.FromHandle(app._process.MainWindowHandle);
+            SetWindowPos(app._process.MainWindowHandle, TopMost, 0, 0, 0, 0, KeepSizeAndPosition); // For the pictures.
             return app;
         }
 
@@ -179,6 +184,12 @@ public sealed class DesktopAppTests(BrowserFixture fixture)
 
             _process.Dispose();
         }
+
+        private const nint TopMost = -1;
+        private const uint KeepSizeAndPosition = 0x0001 | 0x0002;
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
         private AutomationElement? Find(string id) => _window.FindFirst(
             TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
