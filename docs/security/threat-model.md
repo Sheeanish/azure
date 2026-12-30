@@ -1,50 +1,57 @@
-# Azure Security Threat Model — Initial
+# Azure Security Threat Model — Concurrent Website Workspace
 
-- **Status:** Baseline; must be refined before session sync or release.
-- **Scope:** Local Windows desktop app, embedded browser profiles, local metadata, and proposed future cloud sync.
+- **Status:** Initial design baseline; security implementation and independent review pending.
+- **Scope:** Windows desktop host, concurrent embedded browser controls, profiles, local metadata, global commands, and future cloud sync.
 
 ## Assets
 
-- Website authentication state: cookies, tokens, local storage, and profile databases.
-- Saved identity labels and site associations.
-- Browser history, bookmarks, downloads metadata, and permission decisions.
-- Cloud sync keys and encrypted transfer payloads, if introduced.
-- User workspace configuration.
+- Website authentication state: cookies, tokens, local storage, IndexedDB, cache, and profile databases.
+- Saved identity labels and site-account bindings.
+- Live-instance URLs, titles, history, downloads metadata, and permission decisions.
+- Workspace metadata and any future cloud encryption keys/payloads.
+- User input directed to one or more website instances.
 
 ## Trust boundaries
 
-1. Website content and scripts are untrusted.
-2. Each browser profile is a separate identity boundary.
-3. The desktop process and local user account are trusted only to the extent protected by OS controls.
-4. Cloud services, networks, and other devices are separate trust domains.
-5. Extensions are privileged code and must not be treated as harmless content.
+1. Website origins and their scripts are untrusted.
+2. A browser profile is a storage boundary. Controls intentionally attached to the same profile share browser-managed state.
+3. Different profiles must not share authentication state.
+4. The desktop process and local Windows account are trusted only to the extent protected by OS controls.
+5. Extensions are privileged code and require provenance/permission decisions.
+6. Cloud services, networks, and other devices are separate trust domains.
 
-## Threats and required controls
+## Threats and controls
 
 | Threat | Potential impact | Required control / proof |
 |---|---|---|
-| Cross-profile data leakage | Account/session mix-up | Separate profile storage; isolation tests for cookies, local storage, cache, and permissions |
-| Local profile theft | Account takeover | OS access controls; avoid plaintext exports; encrypted backup design |
-| Session copied during active use | Corruption or inconsistent authentication | Profile lock and quiescent export protocol; reject unsafe concurrent access |
-| Malicious website content | Data exfiltration or abuse of app bridge | No privileged host bridge by default; strict origin allowlist if a bridge is ever required |
-| Malicious or overprivileged extension | Profile compromise | Explicit extension trust model, user consent, and constrained permissions |
-| Cloud account/device compromise | Session exposure | Defer session sync; device authorization, revocation, end-to-end encryption, and recovery design |
-| Logs or crash dumps leak tokens | Credential exposure | Redaction, no raw storage values, safe crash diagnostics |
-| Broadcast command targets wrong page | Unintended actions across accounts | Visible target scope, preview, and confirmation for sensitive actions |
+| Wrong profile attached to a live view | Account mix-up/session exposure | Stable instance-to-profile binding; explicit identity transition; isolation tests |
+| Cross-profile data leakage | Session takeover/account confusion | Separate profile storage; test cookies, local storage, IndexedDB, cache, and permissions |
+| Same-profile views behave inconsistently | Conflicting login/session state | Document shared-storage semantics; test concurrent controls on one profile |
+| Local profile theft | Account takeover | OS access controls; never plaintext-export profile state; encrypted backup design if added |
+| Profile copied while active | Corruption/inconsistent auth state | Quiescence/lock protocol; no live file-copy backup or sync |
+| Malicious page abuses host bridge | Local data disclosure or host actions | No privileged host bridge by default; strict origin allowlist and minimum API if ever required |
+| Malicious/overprivileged extension | Profile compromise | Explicit extension trust, user consent, and constrained permissions |
+| Broadcast input reaches wrong page | Data entered into wrong account/site | Stable target IDs, visible preview, explicit arming, and fail-closed sensitive/unknown-field handling |
+| Background page throttled or silently paused | Missed updates/misleading live status | Distinguish background-resident from paused; visible state and runtime tests |
+| Resource exhaustion | Freeze, crash, or data loss | Measured capacity limits, explicit pause/close choices, controlled recovery; no silent eviction |
+| Logs/crash reports contain tokens | Credential exposure | Redaction; never log cookies, auth headers, passwords, or raw profile databases |
+| Cloud/device compromise | Session exposure | Defer session sync; device authorization, revocation, end-to-end encryption, and recovery design |
 
 ## Security invariants
 
 - Never log cookies, authorization headers, tokens, passwords, or raw profile database contents.
-- Never collect website passwords in Azure; authentication remains within the website runtime.
-- Never silently merge profile stores.
-- Never export a live profile without a safe lock/quiescence protocol.
-- Encrypt sensitive local secrets using OS-backed protection and keep key material out of source control.
-- Treat downloaded files and extension packages as untrusted.
-- Cloud session synchronization is not part of the initial implementation until a separate security design and review is approved.
+- Never collect website passwords in Azure; authentication remains inside the website runtime.
+- Never silently merge or switch profile storage for a live instance.
+- Same-profile multi-view relationships are intentional and visible; separate logins require separate profiles.
+- Never copy an active profile as a backup or sync mechanism.
+- Keyboard/mouse broadcast is opt-in, visibly armed, and target-previewed. Text broadcasting fails closed for sensitive or unknown editable fields; do not rely on fragile DOM heuristics as the only safety control.
+- Treat downloads, extension packages, page metadata, and site-provided titles as untrusted.
+- Cloud session synchronization is not part of initial implementation until separately designed and reviewed.
 
 ## Open questions
 
-- Which Windows versions are supported?
-- What exact data is eligible for cloud sync: metadata only, or session transfer?
-- What is the recovery and revocation policy after a device is lost?
-- How will extension provenance and updates be controlled?
+- Supported Windows versions and local-account configurations.
+- Whether a shared WebView2 user-data folder with named profiles meets the required isolation level.
+- Backup/recovery after device failure.
+- Extension provenance and updates.
+- How broadcast interaction can safely distinguish editable and sensitive fields across unrelated origins.
