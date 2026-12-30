@@ -218,17 +218,24 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public async Task SaveNowAsync()
+    public async Task<bool> SaveNowAsync()
     {
         _saveTimer.Stop();
         try
         {
             await _repository.SaveAsync(Workspace);
+            if (StatusMessage == "Azure could not save the workspace. Your pages keep running.")
+            {
+                StatusMessage = "";
+            }
+
+            return true;
         }
         catch (Exception error)
         {
             LogSaveFailed(error);
             StatusMessage = "Azure could not save the workspace. Your pages keep running.";
+            return false;
         }
     }
 

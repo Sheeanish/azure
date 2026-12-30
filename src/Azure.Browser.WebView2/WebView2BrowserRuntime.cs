@@ -19,6 +19,7 @@ public sealed partial class WebView2BrowserRuntime(
 {
     private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(15);
     private readonly HashSet<WebView2LiveView> _views = [];
+    private readonly HashSet<Task> _pendingReleases = [];
     private Task<CoreWebView2Environment>? _environment;
     private TaskCompletionSource? _browserExited;
 
@@ -45,13 +46,15 @@ public sealed partial class WebView2BrowserRuntime(
         var environment = await GetEnvironmentAsync().WaitAsync(cancellationToken);
         IWebView2 control = mode == HostingMode.Standard ? new StandardControl() : new WebView2CompositionControl();
         var surface = (FrameworkElement)control;
+        Task? initialization = null;
         host.Attach(request.ViewKey, surface);
         try
         {
             var options = environment.CreateCoreWebView2ControllerOptions();
             options.ProfileName = request.ProfileName;
             options.IsInPrivateModeEnabled = false;
-            await control.EnsureCoreWebView2Async(environment, options).WaitAsync(cancellationToken);
+            initialization = control.EnsureCoreWebView2Async(environment, options);
+            await initialization.WaitAsync(cancellationToken);
             var view = new WebView2LiveView(control, () => Release(request.ViewKey, surface), OnBrowserExited);
             _views.Add(view);
             view.Disposed += (_, _) => _views.Remove(view);
@@ -61,7 +64,22 @@ public sealed partial class WebView2BrowserRuntime(
         }
         catch (Exception error)
         {
-            Release(request.ViewKey, surface);
+            // WaitAsync cancels only this wait; WebView2 initialization itself has no cancellation token.
+            // Keep the control attached and alive until that operation settles, then release it.
+            if (initialization is { IsCompleted: false })
+            {
+                ReleaseAfterInitialization(initialization, request.ViewKey, surface);
+            }
+            else
+            {
+                if (initialization?.IsCompletedSuccessfully == true)
+                {
+                    _browserExited ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                }
+
+                Release(request.ViewKey, surface);
+            }
+
             if (error is COMException or InvalidOperationException or ArgumentException)
             {
                 throw new BrowserStartException(
@@ -98,6 +116,11 @@ public sealed partial class WebView2BrowserRuntime(
         foreach (var view in _views.ToList())
         {
             await view.DisposeAsync();
+        }
+
+        while (_pendingReleases.Count > 0)
+        {
+            await Task.WhenAll(_pendingReleases.ToArray());
         }
 
         if (_browserExited is { } exited)
@@ -168,10 +191,50 @@ public sealed partial class WebView2BrowserRuntime(
         _browserExited = null;
     }
 
+    private void ReleaseAfterInitialization(Task initialization, string viewKey, FrameworkElement surface)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _pendingReleases.Add(completion.Task);
+        _ = FinishAsync();
+
+        async Task FinishAsync()
+        {
+            try
+            {
+                try
+                {
+                    await initialization;
+                    _browserExited ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                }
+                catch
+                {
+                    // The initialization failure is already being returned to the caller.
+                }
+
+                Release(viewKey, surface);
+                completion.TrySetResult();
+            }
+            catch (Exception error)
+            {
+                completion.TrySetException(error);
+            }
+            finally
+            {
+                _pendingReleases.Remove(completion.Task);
+            }
+        }
+    }
+
     private void Release(string viewKey, FrameworkElement surface)
     {
-        ((IDisposable)surface).Dispose();
-        host.Detach(viewKey, surface);
+        try
+        {
+            ((IDisposable)surface).Dispose();
+        }
+        finally
+        {
+            host.Detach(viewKey, surface);
+        }
     }
 
     [LoggerMessage(LogLevel.Information, "Browser environment created, engine {EngineVersion}")]

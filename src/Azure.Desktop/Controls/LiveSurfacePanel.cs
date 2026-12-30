@@ -20,6 +20,7 @@ public interface ISurfaceTile
 public sealed class LiveSurfacePanel : Panel, IBrowserSurfaceHost
 {
     private readonly Dictionary<string, ISurfaceTile> _tiles = [];
+    private readonly Dictionary<string, FrameworkElement> _surfaces = [];
     private readonly Dictionary<UIElement, Rect> _places = [];
     private List<string> _shown = [];
 
@@ -49,6 +50,7 @@ public sealed class LiveSurfacePanel : Panel, IBrowserSurfaceHost
     {
         if (_tiles.Remove(key, out var tile))
         {
+            _surfaces.Remove(key);
             tile.SetSurface(null);
             Children.Remove(tile.Root);
             _places.Remove(tile.Root);
@@ -57,13 +59,22 @@ public sealed class LiveSurfacePanel : Panel, IBrowserSurfaceHost
         }
     }
 
-    void IBrowserSurfaceHost.Attach(string viewKey, FrameworkElement surface) => GetOrAdd(viewKey).SetSurface(surface);
+    void IBrowserSurfaceHost.Attach(string viewKey, FrameworkElement surface)
+    {
+        _surfaces[viewKey] = surface;
+        GetOrAdd(viewKey).SetSurface(surface);
+    }
 
     void IBrowserSurfaceHost.Detach(string viewKey, FrameworkElement surface)
     {
-        if (_tiles.TryGetValue(viewKey, out var tile))
+        // A late release from a failed start must not clear a newer surface reusing this tile key.
+        if (_surfaces.TryGetValue(viewKey, out var attached) && ReferenceEquals(attached, surface))
         {
-            tile.SetSurface(null);
+            _surfaces.Remove(viewKey);
+            if (_tiles.TryGetValue(viewKey, out var tile))
+            {
+                tile.SetSurface(null);
+            }
         }
     }
 

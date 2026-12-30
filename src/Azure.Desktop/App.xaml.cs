@@ -22,6 +22,7 @@ public partial class App : System.Windows.Application
     private WebView2BrowserRuntime? _runtime;
     private LiveInstanceManager? _instances;
     private MainViewModel? _viewModel;
+    private IShellDialogs? _dialogs;
     private bool _readyToClose;
     private bool _closing;
 
@@ -71,10 +72,11 @@ public partial class App : System.Windows.Application
         _runtime = new WebView2BrowserRuntime(
             paths.BrowserData, window.BrowserSurface, mode, _loggers.CreateLogger<WebView2BrowserRuntime>());
         _instances = new LiveInstanceManager(workspace, _runtime, _loggers.CreateLogger<LiveInstanceManager>());
+        _dialogs = new ShellDialogs(() => window);
         _viewModel = new MainViewModel(
             workspace, _instances, new CommandDispatcher(workspace, _instances),
             new ResourceMonitor(_runtime, new WindowsMemoryProbe()), repository,
-            new ShellDialogs(() => window), _loggers.CreateLogger<MainViewModel>());
+            _dialogs, _loggers.CreateLogger<MainViewModel>());
         window.Bind(_viewModel);
         window.Closing += OnWindowClosing;
         window.Closed += (_, _) => Shutdown();
@@ -105,7 +107,16 @@ public partial class App : System.Windows.Application
         }
 
         _closing = true;
-        await _viewModel!.SaveNowAsync();
+        if (!await _viewModel!.SaveNowAsync()
+            && !_dialogs!.Confirm(
+                "Workspace not saved",
+                "Azure could not save your latest workspace changes. Choose Cancel to keep Azure open and retry by closing again, or explicitly discard those unsaved changes.",
+                "Close without saving"))
+        {
+            _closing = false;
+            return;
+        }
+
         _viewModel.Dispose();
         await _instances!.DisposeAsync();
         await _runtime!.DisposeAsync(); // Waits until the engine has written the profiles.
