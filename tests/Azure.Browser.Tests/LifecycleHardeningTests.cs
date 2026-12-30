@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Azure.Application;
+using Azure.Browser.Abstractions;
 using Azure.Browser.WebView2;
 using Azure.Desktop;
 using Azure.Desktop.Controls;
