@@ -14,14 +14,35 @@ concurrency:
   group: windows-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AZURE_TEST_OUTPUT: ${{ github.workspace }}\artifacts\evidence
+
 jobs:
-  build-and-test:
+  unit:
+    name: Build and unit tests
     runs-on: windows-2025
-    timeout-minutes: 30
-    env:
-      DOTNET_CLI_TELEMETRY_OPTOUT: 1
-      DOTNET_NOLOGO: 1
-      AZURE_TEST_OUTPUT: ${{ github.workspace }}\artifacts\evidence
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet build Azure.slnx -c Release
+      - run: dotnet test tests/Azure.Domain.Tests -c Release --no-build --logger "trx;LogFileName=domain.trx" --results-directory artifacts/tests
+      - run: dotnet test tests/Azure.Application.Tests -c Release --no-build --logger "trx;LogFileName=application.trx" --results-directory artifacts/tests
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: unit-test-results
+          path: artifacts
+
+  browser:
+    name: Browser tests on the real WebView2 Runtime
+    runs-on: windows-2025
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -29,17 +50,10 @@ jobs:
           global-json-file: global.json
       - name: Describe the machine
         run: ./tools/describe-machine.ps1
-      - run: dotnet build Azure.slnx -c Release
-      - name: Domain and application tests
-        run: |
-          dotnet test tests/Azure.Domain.Tests -c Release --no-build --logger "trx;LogFileName=domain.trx" --results-directory artifacts/tests
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet test tests/Azure.Application.Tests -c Release --no-build --logger "trx;LogFileName=application.trx" --results-directory artifacts/tests
-      - name: Browser tests on the real WebView2 Runtime
-        run: dotnet test tests/Azure.Browser.Tests -c Release --no-build --logger "trx;LogFileName=browser.trx" --logger "console;verbosity=normal" --blame-hang-timeout 5m --results-directory artifacts/tests
+      - run: dotnet test tests/Azure.Browser.Tests -c Release --logger "trx;LogFileName=browser.trx" --logger "console;verbosity=normal" --blame-hang-timeout 5m --results-directory artifacts/tests
       - name: Keep results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: windows-test-results
+          name: browser-test-results
           path: artifacts
