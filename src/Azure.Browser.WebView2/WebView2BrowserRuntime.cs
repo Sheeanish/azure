@@ -47,9 +47,9 @@ public sealed partial class WebView2BrowserRuntime(
         IWebView2 control = mode == HostingMode.Standard ? new StandardControl() : new WebView2CompositionControl();
         var surface = (FrameworkElement)control;
         Task? initialization = null;
-        host.Attach(request.ViewKey, surface);
         try
         {
+            host.Attach(request.ViewKey, surface);
             var options = environment.CreateCoreWebView2ControllerOptions();
             options.ProfileName = request.ProfileName;
             options.IsInPrivateModeEnabled = false;

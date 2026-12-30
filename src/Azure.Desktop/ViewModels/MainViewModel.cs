@@ -40,6 +40,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly ILogger _logger;
     private readonly DispatcherTimer _saveTimer;
     private readonly DispatcherTimer _resourceTimer;
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
     private string _shownAddress = "";
     private bool _refreshing;
     private bool _minimized;
@@ -221,6 +222,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public async Task<bool> SaveNowAsync()
     {
         _saveTimer.Stop();
+        await _saveLock.WaitAsync();
         try
         {
             await _repository.SaveAsync(Workspace);
@@ -236,6 +238,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             LogSaveFailed(error);
             StatusMessage = "Azure could not save the workspace. Your pages keep running.";
             return false;
+        }
+        finally
+        {
+            _saveLock.Release();
         }
     }
 
