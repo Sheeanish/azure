@@ -3,10 +3,14 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Azure.Desktop/Azure.Desktop.csproj" />
     <ProjectReference Include="../../tests/Azure.TestSite/Azure.TestSite.csproj" />
+    <Compile Include="../../tests/Shared/*.cs" LinkBase="Shared" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 </Project>
