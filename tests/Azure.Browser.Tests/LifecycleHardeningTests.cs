@@ -23,18 +23,20 @@ public sealed class LifecycleHardeningTests(BrowserFixture fixture)
         var host = new CancellingSurfaceHost(cancellation);
         try
         {
-            await using var runtime = new WebView2BrowserRuntime(
-                folder, host, HostingMode.Standard, NullLogger<WebView2BrowserRuntime>.Instance);
+            await using (var runtime = new WebView2BrowserRuntime(
+                folder, host, HostingMode.Standard, NullLogger<WebView2BrowserRuntime>.Instance))
+            {
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                    () => runtime.CreateViewAsync(new BrowserViewRequest("cancelled-view", "cancelled-profile"), cancellation.Token));
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => runtime.CreateViewAsync(new BrowserViewRequest("cancelled-view", "cancelled-profile"), cancellation.Token));
-
-            // The wait is cancelled immediately, but the underlying WebView2 initialization is not.
-            // The surface must eventually detach only after that initialization has settled.
-            await host.Detached.Task.WaitAsync(TimeSpan.FromSeconds(30));
+                // The wait is cancelled immediately, but the underlying WebView2 initialization is not.
+                // The surface must eventually detach only after that initialization has settled.
+                await host.Detached.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            }
         }
         finally
         {
+            host.Close();
             await BrowserHarness.DeleteAsync(folder);
         }
     });
@@ -90,12 +92,29 @@ public sealed class LifecycleHardeningTests(BrowserFixture fixture)
 
     private sealed class CancellingSurfaceHost(CancellationTokenSource cancellation) : IBrowserSurfaceHost
     {
+        private readonly Window _window = new() { Width = 400, Height = 300, ShowInTaskbar = false };
+
         public TaskCompletionSource Detached { get; } =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public void Attach(string viewKey, FrameworkElement surface) => cancellation.Cancel();
+        public void Attach(string viewKey, FrameworkElement surface)
+        {
+            _window.Content = surface;
+            _window.Show();
+            cancellation.Cancel();
+        }
 
-        public void Detach(string viewKey, FrameworkElement surface) => Detached.TrySetResult();
+        public void Detach(string viewKey, FrameworkElement surface)
+        {
+            if (ReferenceEquals(_window.Content, surface))
+            {
+                _window.Content = null;
+            }
+
+            Detached.TrySetResult();
+        }
+
+        public void Close() => _window.Close();
     }
 
     private sealed class TestTile : ISurfaceTile
