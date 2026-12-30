@@ -190,6 +190,7 @@
             </ToggleButton>
             <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"
                               ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                               Margin="8,4,24,4" VerticalAlignment="Center" />
             <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
                    IsOpen="{TemplateBinding IsDropDownOpen}">

@@ -36,6 +36,7 @@ public sealed class DesktopAppTests(BrowserFixture fixture)
             {
                 await app.WaitForLiveAsync("4 live (4 visible, 0 in the background)");
                 app.Screenshot("app-grid.png");
+                Assert.Contains("Active page", app.TextsIn("CommandScope"));
                 firstVisitors = [.. fixture.Site.Visitors];
                 Assert.Equal(4, firstVisitors.Length);
 
@@ -145,6 +146,10 @@ public sealed class DesktopAppTests(BrowserFixture fixture)
                 _ = Task.Run(invoke.Invoke); // A modal dialog keeps the call open.
             }
         }
+
+        public IEnumerable<string> TextsIn(string id) => Find(id)!
+            .FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Text))
+            .Cast<AutomationElement>().Select(e => e.Current.Name).ToList();
 
         public async Task SetTextAsync(string id, string text)
         {
