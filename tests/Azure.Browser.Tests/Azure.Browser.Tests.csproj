@@ -16,4 +16,9 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
   </ItemGroup>
+  <!-- The app must run from its own output. The copy next to the tests lacks files that ASP.NET Core supplies here. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="DesktopExe"
+                      Value="$(MSBuildThisFileDirectory)../../src/Azure.Desktop/bin/$(Configuration)/$(TargetFramework)/Azure.Desktop.exe" />
+  </ItemGroup>
 </Project>

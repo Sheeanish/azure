@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows.Automation;
 using Azure.Domain;
 using Azure.Infrastructure;
@@ -80,6 +81,9 @@ public sealed class DesktopAppTests(BrowserFixture fixture)
 
     private sealed class RunningApp : IDisposable
     {
+        private static readonly string ExePath = typeof(RunningApp).Assembly
+            .GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "DesktopExe").Value!;
+
         private readonly Process _process;
         private AutomationElement _window = null!;
 
@@ -87,7 +91,7 @@ public sealed class DesktopAppTests(BrowserFixture fixture)
 
         public static async Task<RunningApp> StartAsync(string folder)
         {
-            var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "Azure.Desktop.exe"))
+            var start = new ProcessStartInfo(Path.GetFullPath(ExePath))
             {
                 Environment = { [AppPaths.OverrideVariable] = folder },
                 UseShellExecute = false,

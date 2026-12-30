@@ -236,7 +236,7 @@ public sealed class WebView2RuntimeTests(BrowserFixture fixture)
     });
 
     [Fact]
-    public Task An_engine_crash_is_reported_on_every_page_and_logins_survive_recovery() => fixture.RunAsync(async () =>
+    public Task An_engine_crash_is_reported_on_every_page_and_each_can_be_recovered() => fixture.RunAsync(async () =>
     {
         await using var browser = new BrowserHarness(HostingMode.Standard);
         var a = browser.AddPage(browser.AddIdentity("A"), fixture.Site.Url("a", "/plain"));
