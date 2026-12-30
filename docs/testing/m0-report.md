@@ -34,7 +34,7 @@ Items 5 to 8 pass in both hosting modes. Also tested: HTTP errors, refused conne
 are never live, a download keeps the page live, a page crash affects only its page, an engine crash is
 reported on every page and each recovers, and no browser process remains after exit.
 
-Runs: [browser tests, 14 of 14 passed, and 81 of 81 unit tests](https://github.com/Sheeanish/azure/actions/runs/52772344466) and
+Runs: [browser tests, 15 of 15 passed, and 81 of 81 unit tests](https://github.com/Sheeanish/azure/actions/runs/52774424950) and
 [benchmarks](https://github.com/Sheeanish/azure/actions/runs/52772260322). Raw numbers and pictures are in [evidence](evidence).
 
 ![Azure after a restart: five live pages, and both pages of Account 1 show the same visitor](evidence/app-after-restart.png)
@@ -76,7 +76,8 @@ profiles for two minutes.
 | Tab switch, 95th percentile | 1,000 ms | 31 ms | 33 ms |
 | **Result** | | **Pass** | **Pass** |
 
-An earlier run of the same workload also passed in both modes.
+This is the second of three runs. All three passed in both modes. The other two reached all 20 pages after 33.4 s
+and 30.6 s (Standard) and 29.2 s and 33.3 s (Composition).
 
 Recorded without a limit:
 
@@ -95,7 +96,8 @@ Recorded without a limit:
   Azure's real cost.
 - Hidden pages stayed loaded and kept running timers, but stopped drawing, and some timers ran at half speed.
   This is why Azure says "Live in the background" and promises no more.
-- Composition froze the window once for almost four seconds. The cause is not known.
+- Composition froze the window once for almost four seconds, in one of three runs. The cause is not known. The
+  longest delay in the other two was 0.5 s and 0.6 s.
 
 ## What this does not show
 
@@ -120,7 +122,9 @@ Recorded without a limit:
 
 ## Open defects
 
-None known. The shell has had no accessibility review and no test at high display scaling.
+- Composition hosting can freeze the window for several seconds (seen once, cause unknown). Standard is the default.
+
+The shell has had no accessibility review and no test at high display scaling.
 
 ## Repeat it
 
