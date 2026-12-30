@@ -1,0 +1,28 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.trx
+*.binlog
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Never commit local runtime data: browser profiles, workspace metadata, logs
+*.WebView2/
+EBWebView/
+UserData/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Never commit secrets or personal configuration
+.env
+*.pfx
+*.snk
+appsettings.Local.json

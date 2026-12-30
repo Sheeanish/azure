@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Azure.Desktop/Azure.Desktop.csproj" />
+    <ProjectReference Include="../../tests/Azure.TestSite/Azure.TestSite.csproj" />
+  </ItemGroup>
+</Project>

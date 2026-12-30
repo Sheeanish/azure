@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>Azure</AssemblyTitle>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <ProjectReference Include="../Azure.Application/Azure.Application.csproj" />
+    <ProjectReference Include="../Azure.Infrastructure/Azure.Infrastructure.csproj" />
+    <ProjectReference Include="../Azure.Browser.WebView2/Azure.Browser.WebView2.csproj" />
+  </ItemGroup>
+</Project>
