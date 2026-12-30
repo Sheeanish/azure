@@ -12,6 +12,7 @@ public sealed class DiagnosticsTests
     [InlineData("Authorization: Bearer SECRETSECRET", "Authorization")]
     [InlineData("used Bearer SECRETSECRET here", "here")]
     [InlineData("password=SECRET user=bob", "user=bob")]
+    [InlineData("private_key=SECRET access_key=SECRET keep=1", "keep=1")]
     [InlineData("{\"refresh_token\": \"SECRET\", \"n\": 1}", "\"n\": 1")]
     [InlineData("jwt eyJhbGciOiSECRET.eyJzdWIiSECRET.SECRET end", "end")]
     public void Sensitive_text_is_removed_and_the_rest_stays(string text, string expected)
@@ -20,6 +21,13 @@ public sealed class DiagnosticsTests
         Assert.DoesNotContain("SECRET", redacted);
         Assert.Contains(expected, redacted);
     }
+
+    [Theory]
+    [InlineData("PrivateKey")]
+    [InlineData("access_key")]
+    [InlineData("SigningKey")]
+    public void Sensitive_key_field_names_are_detected(string name) =>
+        Assert.True(LogRedactor.IsSensitiveName(name));
 
     [Fact]
     public void The_log_file_is_structured_and_redacted()

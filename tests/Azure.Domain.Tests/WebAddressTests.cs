@@ -32,6 +32,7 @@ public sealed class WebAddressTests
     [InlineData("https://a.example/?access%5Ftoken=abc", "https://a.example/")]
     [InlineData("https://a.example/#/inbox/3", "https://a.example/#/inbox/3")]
     [InlineData("https://a.example/?X-Amz-Signature=q&page=2", "https://a.example/?page=2")]
+    [InlineData("https://a.example/?AWSAccessKeyId=abc&access_key=def&page=2", "https://a.example/?page=2")]
     public void Drops_credentials_from_stored_addresses(string address, string expected) =>
         Assert.Equal(expected, WebAddress.WithoutSecrets(new Uri(address)).AbsoluteUri);
 

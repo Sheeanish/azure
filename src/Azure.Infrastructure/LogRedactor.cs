@@ -31,12 +31,12 @@ public static partial class LogRedactor
     [GeneratedRegex(@"\b[a-z][a-z0-9+.\-]*://[^\s""'<>]+", RegexOptions.IgnoreCase)]
     private static partial Regex Address();
 
-    [GeneratedRegex(@"([\w\-]*(?:password|passwd|pwd|token|secret|session|api_?key|credential)[\w\-]*)(""?\s*[:=]\s*""?)[^\s,;&""}]+", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"([\w\-]*(?:password|passwd|pwd|token|secret|session|api_?key|access_?key|private_?key|signing_?key|credential)[\w\-]*)(""?\s*[:=]\s*""?)[^\s,;&""}]+", RegexOptions.IgnoreCase)]
     private static partial Regex Pair();
 
     [GeneratedRegex(@"\beyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+(\.[A-Za-z0-9_\-]*)?")]
     private static partial Regex Jwt();
 
-    [GeneratedRegex(@"password|passwd|pwd|token|secret|cookie|authorization|credential|api_?key|session", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"password|passwd|pwd|token|secret|cookie|authorization|credential|api_?key|access_?key|private_?key|signing_?key|session", RegexOptions.IgnoreCase)]
     private static partial Regex SensitiveName();
 }

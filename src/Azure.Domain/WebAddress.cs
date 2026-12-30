@@ -72,6 +72,6 @@ public static partial class WebAddress
     [GeneratedRegex(@"^[a-zA-Z][a-zA-Z0-9+.\-]*:(?!\d{1,5}(/|\?|#|$))")]
     private static partial Regex SchemeWithoutAuthority();
 
-    [GeneratedRegex(@"(token|code|secret|passw|pwd|auth|session|\bsid|sig|signature|credential|api_?key|\bkey|otp|jwt|assertion|ticket|state|nonce)[\w\-]*=", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(token|code|secret|passw|pwd|auth|session|\bsid|sig|signature|credential|api_?key|access_?key|private_?key|signing_?key|\bkey|otp|jwt|assertion|ticket|state|nonce)[\w\-]*=", RegexOptions.IgnoreCase)]
     private static partial Regex SecretName();
 }
