@@ -40,9 +40,16 @@ jobs:
           path: artifacts
 
   browser:
-    name: Browser tests on the real WebView2 Runtime
+    name: Real WebView2 Runtime (${{ matrix.part.name }})
     runs-on: windows-2025
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { name: desktop app, artifact: app, filter: "FullyQualifiedName~DesktopAppTests" }
+          # Everything else, so that a new test class cannot be left out by accident.
+          - { name: browser adapter, artifact: adapter, filter: "FullyQualifiedName!~DesktopAppTests" }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -50,10 +57,10 @@ jobs:
           global-json-file: global.json
       - name: Describe the machine
         run: ./tools/describe-machine.ps1
-      - run: dotnet test tests/Azure.Browser.Tests -c Release --logger "trx;LogFileName=browser.trx" --logger "console;verbosity=normal" --blame-hang-timeout 5m --results-directory artifacts/tests
+      - run: dotnet test tests/Azure.Browser.Tests -c Release --filter "${{ matrix.part.filter }}" --logger "trx;LogFileName=browser.trx" --logger "console;verbosity=normal" --blame-hang-timeout 5m --results-directory artifacts/tests
       - name: Keep results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: browser-test-results
+          name: browser-test-results-${{ matrix.part.artifact }}
           path: artifacts
