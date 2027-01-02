@@ -1,0 +1,45 @@
+name: Capacity benchmark
+
+# Not part of every push: it answers a question about a build, and shared runners vary.
+on:
+  push:
+    branches: ["foundation/**"]
+    paths: ["tools/Azure.CapacityBenchmark/**", "tests/Azure.TestSite/**", "src/Azure.Browser.WebView2/**", ".github/workflows/capacity-benchmark.yml"]
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Observation time in seconds
+        default: "120"
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          - { name: capacity-standard, args: "capacity --mode Standard" }
+          - { name: capacity-composition, args: "capacity --mode Composition" }
+          - { name: hosting-comparison, args: "compare" }
+    name: ${{ matrix.run.name }}
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Describe the machine
+        run: ./tools/describe-machine.ps1
+      - run: dotnet run --project tools/Azure.CapacityBenchmark -c Release -- ${{ matrix.run.args }} --seconds ${{ inputs.seconds || '120' }} --out artifacts/benchmark
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.run.name }}
+          path: artifacts/benchmark

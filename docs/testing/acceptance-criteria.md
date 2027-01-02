@@ -1,6 +1,6 @@
 # V1 Acceptance Criteria and Verification Plan
 
-Every criterion is **not yet verified**. Implementation must attach evidence before claiming completion. Use disposable profiles and synthetic/test accounts unless an approved manual compatibility test explicitly requires otherwise.
+The [M0 and M1 report](m0-report.md) holds the evidence so far. Every criterion without evidence there is **not yet verified**, and none is accepted on a physical reference PC. Implementation must attach evidence before claiming completion. Use disposable profiles and synthetic/test accounts unless an approved manual compatibility test explicitly requires otherwise.
 
 | ID | Requirement | Acceptance evidence |
 |---|---|---|

@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Azure.Application/Azure.Application.csproj" />
+    <Project Path="src/Azure.Browser.Abstractions/Azure.Browser.Abstractions.csproj" />
+    <Project Path="src/Azure.Browser.WebView2/Azure.Browser.WebView2.csproj" />
+    <Project Path="src/Azure.Desktop/Azure.Desktop.csproj" />
+    <Project Path="src/Azure.Domain/Azure.Domain.csproj" />
+    <Project Path="src/Azure.Infrastructure/Azure.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Azure.Application.Tests/Azure.Application.Tests.csproj" />
+    <Project Path="tests/Azure.Browser.Tests/Azure.Browser.Tests.csproj" />
+    <Project Path="tests/Azure.Domain.Tests/Azure.Domain.Tests.csproj" />
+    <Project Path="tests/Azure.TestSite/Azure.TestSite.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Azure.CapacityBenchmark/Azure.CapacityBenchmark.csproj" />
+  </Folder>
+</Solution>

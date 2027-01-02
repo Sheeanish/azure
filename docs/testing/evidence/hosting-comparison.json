@@ -1,0 +1,44 @@
+[
+  {
+    "mode": "Standard",
+    "live": 6,
+    "startSeconds": 20.2,
+    "framesPerSecond": [
+      "/plain: 63.9",
+      "/work/feed: 63.9",
+      "/work/chat: 63.9",
+      "/work/canvas: 63.9",
+      "/work/dashboard: 63.9",
+      "/work/video: 63.9"
+    ],
+    "cpuPercent": 5,
+    "privateMemoryMb": 320,
+    "processes": 10,
+    "resizeMedianMs": 33,
+    "resizeMaxMs": 35,
+    "mouseClickReachedPage": true,
+    "wpfOverlayVisible": false,
+    "liveAfterReparenting": 6
+  },
+  {
+    "mode": "Composition",
+    "live": 6,
+    "startSeconds": 7.6,
+    "framesPerSecond": [
+      "/plain: 64.0",
+      "/work/feed: 64.0",
+      "/work/chat: 64.0",
+      "/work/canvas: 64.0",
+      "/work/dashboard: 64.0",
+      "/work/video: 64.0"
+    ],
+    "cpuPercent": 13,
+    "privateMemoryMb": 346,
+    "processes": 10,
+    "resizeMedianMs": 23,
+    "resizeMaxMs": 28,
+    "mouseClickReachedPage": true,
+    "wpfOverlayVisible": true,
+    "liveAfterReparenting": 6
+  }
+]

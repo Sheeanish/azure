@@ -1,0 +1,68 @@
+{
+  "mode": "Composition",
+  "passed": true,
+  "webView2": "158.0.4370.61",
+  "pages": 20,
+  "profiles": 15,
+  "observedSeconds": 120,
+  "samples": 56,
+  "checks": [
+    {
+      "Name": "Fewest pages live in any sample",
+      "Value": 20,
+      "Limit": "= 20",
+      "Passed": true
+    },
+    {
+      "Name": "Seconds until all pages were live",
+      "Value": 42.9,
+      "Limit": "\u003C= 120",
+      "Passed": true
+    },
+    {
+      "Name": "Pages reloaded, recreated or faulted",
+      "Value": 0,
+      "Limit": "= 0",
+      "Passed": true
+    },
+    {
+      "Name": "Highest private memory, MB",
+      "Value": 969,
+      "Limit": "\u003C= 8192",
+      "Passed": true
+    },
+    {
+      "Name": "Private memory growth, %",
+      "Value": 2.2,
+      "Limit": "\u003C= 25",
+      "Passed": true
+    },
+    {
+      "Name": "UI thread delay p95, ms",
+      "Value": 22.9,
+      "Limit": "\u003C= 100",
+      "Passed": true
+    },
+    {
+      "Name": "Tab switch p95, ms",
+      "Value": 33,
+      "Limit": "\u003C= 1000",
+      "Passed": true
+    }
+  ],
+  "stateChanges": [],
+  "medianSecondsToLive": 41.6,
+  "processes": 25,
+  "highestWorkingSetMb": 2304,
+  "averageCpuPercent": 15,
+  "wholeComputerCpuPercentInGrid": 37,
+  "hiddenPages": 19,
+  "hiddenFramesPerSecondHighest": 0,
+  "systemMemoryLoadPercent": 30,
+  "uiDelayMaxMs": 3877,
+  "tabSwitchMedianMs": 8,
+  "tabSwitches": 40,
+  "gridFramesPerSecondMedian": 64,
+  "gridFramesPerSecondLowest": 64,
+  "backgroundTimerRunsPerSecondLowest": 0.99
+}

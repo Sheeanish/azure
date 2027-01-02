@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Lets the Windows projects compile (not run) on a non-Windows machine. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <CoreTargetFramework>net10.0</CoreTargetFramework>
+    <!-- WebView2CompositionControl needs a Windows SDK version in the TFM. -->
+    <WindowsTargetFramework>net10.0-windows10.0.19041.0</WindowsTargetFramework>
+  </PropertyGroup>
+</Project>

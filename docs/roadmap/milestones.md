@@ -2,6 +2,8 @@
 
 The first milestone tests the riskiest assumption: whether the embedded browser runtime can keep multiple actual pages resident with the required profile boundaries.
 
+Progress: see the [M0 and M1 report](../testing/m0-report.md). M1 still needs a run on a physical reference PC.
+
 ## M0 — Browser profile and multi-view proof
 
 **Deliverable:** Disposable WPF/WebView2 proof of concept, not a production UI.

@@ -1,0 +1,66 @@
+name: Windows build and tests
+
+on:
+  push:
+    branches: [main, "foundation/**"]
+    paths-ignore: ["docs/**", "**.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AZURE_TEST_OUTPUT: ${{ github.workspace }}\artifacts\evidence
+
+jobs:
+  unit:
+    name: Build and unit tests
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet build Azure.slnx -c Release
+      - run: dotnet test tests/Azure.Domain.Tests -c Release --no-build --logger "trx;LogFileName=domain.trx" --results-directory artifacts/tests
+      - run: dotnet test tests/Azure.Application.Tests -c Release --no-build --logger "trx;LogFileName=application.trx" --results-directory artifacts/tests
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: unit-test-results
+          path: artifacts
+
+  browser:
+    name: Real WebView2 Runtime (${{ matrix.part.name }})
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { name: desktop app, artifact: app, filter: "FullyQualifiedName~DesktopAppTests" }
+          # Everything else, so that a new test class cannot be left out by accident.
+          - { name: browser adapter, artifact: adapter, filter: "FullyQualifiedName!~DesktopAppTests" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Describe the machine
+        run: ./tools/describe-machine.ps1
+      - run: dotnet test tests/Azure.Browser.Tests -c Release --filter "${{ matrix.part.filter }}" --logger "trx;LogFileName=browser.trx" --logger "console;verbosity=normal" --blame-hang-timeout 5m --results-directory artifacts/tests
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-test-results-${{ matrix.part.artifact }}
+          path: artifacts
